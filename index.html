@@ -1782,6 +1782,24 @@ body.zen .side,body.zen .top,body.zen .tabbar,body.zen .spane,body.zen .scrim{di
 .bcsparts{margin:4px 0 12px}.bcsparth{margin:4px 0 2px;font-size:1.05rem}.bcsintro{margin:0 0 10px}.bcsbtns{display:flex;gap:8px;flex-wrap:wrap}
 [lang=bn] .bsyd,[lang=bn] .bsyt{line-height:1.6}
 @media (max-width:640px){.bsysubs{grid-template-columns:repeat(2,minmax(0,1fr))}.bsyhd{flex-direction:column}.bsyp{align-items:flex-start;flex-direction:row;gap:8px}}
+/* v4.11 Lock in */
+.lkbtn{gap:6px;font-weight:600}.lkbtn .lkt{font-size:var(--font-sm)}@media (max-width:640px){.lkbtn .lkt{display:none}.lkbtn{width:32px;padding:0}}
+html.lk-on,html.lk-on body{overflow:hidden;overscroll-behavior:none}
+.lockov{position:fixed;inset:0;z-index:400;background:#000;color:#f2f2f2;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:inherit}
+.lk-in{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.6vh,14px);text-align:center;width:100%;max-width:1100px;transition:transform 1.2s ease}
+.lk-top{display:flex;flex-direction:column;align-items:center;gap:4px}
+.lk-now{font-size:clamp(28px,min(8vw,9vh),64px);font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#d6d6d6}.lk-now small{font-size:.42em;margin-left:.3em;color:#8a8a8a;font-weight:500;letter-spacing:.04em}
+.lk-lab{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#7a7a7a}
+.lk-big{font-size:clamp(52px,min(17vw,30vh),220px);font-weight:600;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.lockov.paused .lk-big{color:#6b6b6b}.lockov.paused .lk-lab{color:#c9a227}
+.lk-sub{font-size:clamp(14px,2.2vh,18px);color:#9a9a9a}.lk-day{font-size:clamp(14px,2.2vh,18px);color:#9a9a9a}.lk-day b{color:#e6e6e6;font-weight:600}
+.lk-c{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:clamp(6px,2vh,18px);min-height:48px;transition:opacity .6s ease}
+.lk-q{flex-basis:100%;font-size:16px;color:#e6e6e6;margin-bottom:2px}
+.lk-b{min-height:44px;min-width:96px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#f2f2f2;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.lk-b.pri{background:#f2f2f2;color:#000;border-color:#f2f2f2}.lk-b.ghost{background:transparent;color:#a0a0a0}
+.lk-b:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.lockov.dim .lk-c{opacity:.08}.lockov.dim .lk-sub,.lockov.dim .lk-day{opacity:.55}
+@media (orientation:landscape) and (max-height:520px){.lk-in{gap:4px}.lk-top{flex-direction:row;gap:12px;align-items:baseline}.lk-now{font-size:clamp(22px,7vh,40px)}.lk-big{font-size:clamp(48px,min(15vw,34vh),200px)}.lk-c{margin-top:4px}.lk-b{min-height:40px}}
 </style>
 </head>
 <body>
@@ -1792,6 +1810,7 @@ body.zen .side,body.zen .top,body.zen .tabbar,body.zen .spane,body.zen .scrim{di
     <div class="top">
       <button class="btn icon ghost ic mob" data-act="openNav" aria-label="Open navigation"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="crumb" id="crumb"></div>
+      <button class="btn ghost lkbtn" data-lk="open" aria-label="Lock in: black screen with a stopwatch" title="Lock in"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="lkt">Lock in</span></button>
       <button class="btn ghost ic qwbtn" data-ia="quick" aria-label="Quick write" title="Quick write"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l2-5 10-10 3 3-10 10-5 2zM14 7l3 3"/></svg></button>
       <button class="btn ghost ic" data-v41="capture" aria-label="Quick capture (Alt+N)" title="Quick capture · Alt+N"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="btn ghost ic" id="splitBtn" data-sp="toggle" aria-label="Split screen side workspace" aria-pressed="false" title="Side workspace · Alt+\"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg></button>
@@ -1817,7 +1836,7 @@ body.zen .side,body.zen .top,body.zen .tabbar,body.zen .spane,body.zen .scrim{di
 (function (G) {
   'use strict';
   const CONFIG = Object.freeze({
-    APP_VERSION: '4.10.0', RELEASE: 'BCS Syllabus Edition', SCHEMA_ID: 'lifehub-pro', SCHEMA_VERSION: 2,
+    APP_VERSION: '4.11.0', RELEASE: 'Lock in Edition', SCHEMA_ID: 'lifehub-pro', SCHEMA_VERSION: 2,
     DEFAULT_TZ: 'Asia/Dhaka', DEFAULT_TARGET_H: 8, DEFAULT_INTERVALS: [1, 3, 7, 15, 30]
   });
   const EXAM_CATS = { bcs: 'BCS', iba: 'DU IBA MBA Admission', bbad: 'Bangladesh Bank AD', bank: 'Other Bank Recruitment', govt: 'Government Job Recruitment', custom: 'Custom' };
@@ -4565,8 +4584,8 @@ body.zen .side,body.zen .top,body.zen .tabbar,body.zen .spane,body.zen .scrim{di
     const byExam = new Map(); state.sessions.filter(s => s.date >= ws).forEach(s => byExam.set(s.examId || '', (byExam.get(s.examId || '') || 0) + s.minutes));
     const lastExam = a ? a.examId : (state.sessions.slice().sort((x, y) => String(y.at).localeCompare(String(x.at)))[0] || {}).examId || (activeExams()[0] || {}).id || '';
     const timer = a ? `<div class="timer"><div><span class="live${a.runStart ? '' : ' paused'}">${a.runStart ? 'Session running' : 'Paused'}</span><div class="clock" data-timer>${fmtClock(L.activeElapsedMs(a))}</div>${focusPanel(a)}<div class="mut sm" style="margin-top:6px">${esc(a.subject || 'Study')}${a.topicName ? ' — ' + esc(a.topicName) : ''} · ${esc(examName(a.examId))} · started ${esc(new Date(a.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</div></div>
-        <div class="ctl">${a.runStart ? `<button class="btn" data-act="pauseS">${ic('pause')}Pause</button>` : `<button class="btn" data-act="resumeS">${ic('play')}Resume</button>`}<button class="btn pri" data-act="finishS">${ic('stop')}Finish</button><button class="btn ghost danger" data-act="discardS">Discard</button></div></div>`
-      : `<form class="startbar" data-form="startS"><label class="f">Exam<select class="inp" name="examId" data-change="startExam">${examOpts(ui.startExam !== undefined ? ui.startExam : lastExam, 'General / common')}</select></label><label class="f">Subject<input class="inp" name="subject" list="subList2" placeholder="e.g. English" value="${esc(ui.startSubject || '')}" autocomplete="off"></label><label class="f">Topic<select class="inp" name="topicId">${topicOptsFor(ui.startExam !== undefined ? ui.startExam : lastExam)}</select></label><button class="btn pri" type="submit" style="height:34px">${ic('play')}Start</button><button class="btn" type="button" data-v29="focusStart" style="height:34px">${ic('timer')}Focus timer…</button><datalist id="subList2">${[...new Set(state.topics.map(t => t.subject).concat(state.exams.flatMap(x => x.subjects)).filter(Boolean))].map(s => `<option value="${esc(s)}">`).join('')}</datalist></form>`;
+        <div class="ctl">${a.runStart ? `<button class="btn" data-act="pauseS">${ic('pause')}Pause</button>` : `<button class="btn" data-act="resumeS">${ic('play')}Resume</button>`}<button class="btn pri" data-act="finishS">${ic('stop')}Finish</button><button class="btn" data-lk="open">${LK_ICON}Lock in</button><button class="btn ghost danger" data-act="discardS">Discard</button></div></div>`
+      : `<form class="startbar" data-form="startS"><label class="f">Exam<select class="inp" name="examId" data-change="startExam">${examOpts(ui.startExam !== undefined ? ui.startExam : lastExam, 'General / common')}</select></label><label class="f">Subject<input class="inp" name="subject" list="subList2" placeholder="e.g. English" value="${esc(ui.startSubject || '')}" autocomplete="off"></label><label class="f">Topic<select class="inp" name="topicId">${topicOptsFor(ui.startExam !== undefined ? ui.startExam : lastExam)}</select></label><button class="btn pri" type="submit" style="height:34px">${ic('play')}Start</button><button class="btn" type="button" data-v29="focusStart" style="height:34px">${ic('timer')}Focus timer…</button><button class="btn" type="button" data-lk="open" style="height:34px">${LK_ICON}Lock in</button><datalist id="subList2">${[...new Set(state.topics.map(t => t.subject).concat(state.exams.flatMap(x => x.subjects)).filter(Boolean))].map(s => `<option value="${esc(s)}">`).join('')}</datalist></form>`;
     const pd = ui.planDate || today; const plan = state.plan.filter(p => p.date === pd);
     const planDone = p => state.sessions.filter(s => s.date === p.date && L.norm(s.subject) === L.norm(p.subject) && (!p.examId || s.examId === p.examId)).reduce((x, s) => x + s.minutes, 0);
     const hist = state.sessions.slice().sort((x, y) => y.date.localeCompare(x.date) || String(y.at).localeCompare(String(x.at)));
@@ -8748,6 +8767,82 @@ My materials follow:`;
     const P = bsyCount(BPSY_UNITS), W = bsyAll(); if (!P.n && !W.n) return '';
     return `<section class="t52entry bsyentry bcsentry" data-go="bcssyl" role="link" tabindex="0"><div><b>BCS Syllabus</b><span class="hint">Preliminary ${P.d}/${P.n} subjects · Written ${W.d}/${W.n} topics</span></div><span class="bcsbtns"><span class="btn sm" data-go="bpsyl" role="link">Preliminary</span><span class="btn sm pri" data-go="bcswr" role="link">Written</span></span></section>`;
   }
+
+  /* ===================== v4.11 LOCK IN MODE =====================
+     A full black screen with a big stopwatch and the current time. It runs on the normal study timer (state.active),
+     so the time is saved as an ordinary study session when you end it and counts in study hours everywhere.
+     state.active.lockin = true while the black screen is showing; after a reload the black screen comes back. */
+  const LK = { tm: null, hideT: null, shiftT: null, wl: null, confirm: false, prevTheme: null };
+  const LK_ICON = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const lkOv = () => document.getElementById('lockOv');
+  function lkTime(now = new Date()) { const z = L.zoneParts(now); const h12 = z.h % 12 || 12; return { t: `${h12}:${L.pad(z.mi)}`, ap: z.h < 12 ? 'AM' : 'PM' }; }
+  const lkWatch = ms => { const s = Math.floor(ms / 1000); return `${L.pad(Math.floor(s / 3600))}:${L.pad(Math.floor(s / 60) % 60)}:${L.pad(s % 60)}`; };
+  function lkToday() { const a = state.active, today = L.todayISO(); let m = L.minutesBetween(state, today, today); if (a && L.isoOf(a.startedAt) === today) m += L.activeElapsedMs(a) / 6e4; return { m, tgt: (+state.settings.dailyTargetHours || 8) * 60 }; }
+  function lkStart(o = {}) {
+    if (state.active) { if (!state.active.lockin) mutate(s => { s.active.lockin = true; }); if (!state.active.runStart && !state.active.focusMin) mutate(s => L.focusResume(s.active)); return lkOpen(); }
+    const it = o.topicId ? L.findStudyItem(state, o.topicId) : null; const now = Date.now();
+    mutate(s => s.active = { id: L.uid('lk_'), examId: o.examId || null, subject: String(o.subject || '').trim() || (it && it.subject) || 'Lock in', topicId: it ? it.id : null, topicName: it ? it.name : '', startedAt: now, accMs: 0, runStart: now, lockin: true }, 'Lock in started');
+    lkOpen();
+  }
+  function lkDraw() {
+    const ov = lkOv(), a = state.active; if (!ov) return; if (!a) { lkClose(); return; }
+    const run = !!a.runStart, tm = lkTime(), td = lkToday();
+    ov.classList.toggle('paused', !run);
+    ov.innerHTML = `<div class="lk-in" id="lkIn"><div class="lk-top"><span class="lk-now" data-lknow>${tm.t}<small>${tm.ap}</small></span><span class="lk-lab">${run ? 'Locked in' : 'Paused'}</span></div>
+      <div class="lk-big num" data-lkw aria-live="off">${lkWatch(L.activeElapsedMs(a))}</div>
+      <div class="lk-sub">${esc(a.subject || 'Study')}${a.topicName ? ' — ' + esc(a.topicName) : ''}</div>
+      <div class="lk-day">Today <b data-lkday>${fmtMin(td.m)}</b> of ${fmtMin(td.tgt)}</div>
+      <div class="lk-c">${LK.confirm ? (L.activeElapsedMs(a) < 6e4 ? `<span class="lk-q">Less than a minute so far, so there is nothing to save. Stop anyway?</span><button class="lk-b" data-lk="stop">Stop</button><button class="lk-b pri" data-lk="back">Keep going</button>`
+          : `<span class="lk-q">End and add ${fmtMin(Math.round(L.activeElapsedMs(a) / 6e4))} to study hours?</span><button class="lk-b pri" data-lk="end">End & save</button><button class="lk-b" data-lk="back">Keep going</button>`)
+        : `${run ? `<button class="lk-b" data-lk="pause">Pause</button>` : `<button class="lk-b pri" data-lk="resume">Resume</button>`}<button class="lk-b" data-lk="ask">End</button><button class="lk-b ghost" data-lk="hide">Leave screen</button>`}</div></div>`;
+    lkWake();
+  }
+  function lkTick() {
+    const ov = lkOv(), a = state.active; if (!ov) return; if (!a) { lkClose(); return; }
+    const set = (sel, v) => { const n = ov.querySelector(sel); if (n && n.textContent !== v) n.textContent = v; };
+    set('[data-lkw]', lkWatch(L.activeElapsedMs(a))); set('[data-lkday]', fmtMin(lkToday().m));
+    const n = ov.querySelector('[data-lknow]'); if (n) { const tm = lkTime(); const h = `${tm.t}<small>${tm.ap}</small>`; if (n.innerHTML !== h) n.innerHTML = h; }
+  }
+  // controls fade out after a few seconds without a touch; any touch brings them back
+  function lkPoke() { const ov = lkOv(); if (!ov) return; ov.classList.remove('dim'); clearTimeout(LK.hideT); LK.hideT = setTimeout(() => { const o = lkOv(); if (o && !LK.confirm) o.classList.add('dim'); }, 5000); }
+  // move the text a few pixels every minute so nothing stays on the same pixels for hours
+  function lkShift() { const i = document.getElementById('lkIn'); if (i) i.style.transform = `translate(${Math.round(Math.random() * 16 - 8)}px,${Math.round(Math.random() * 16 - 8)}px)`; }
+  async function lkWake() { try { if (navigator.wakeLock && !LK.wl && document.visibilityState === 'visible') { LK.wl = await navigator.wakeLock.request('screen'); LK.wl.addEventListener('release', () => { LK.wl = null; }); } } catch (_) { LK.wl = null; } }
+  function lkTheme(on) {
+    let m = document.querySelector('meta[name=theme-color]');
+    if (on) { if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; m.dataset.lk = '1'; document.head.appendChild(m); LK.prevTheme = null; } else if (LK.prevTheme === null) LK.prevTheme = m.content; m.content = '#000000'; }
+    else if (m) { if (m.dataset.lk) m.remove(); else if (LK.prevTheme !== null) m.content = LK.prevTheme; LK.prevTheme = null; }
+  }
+  function lkOpen() {
+    if (!state.active) return; closeFocusOverlay(); let ov = lkOv();
+    if (!ov) { ov = document.createElement('div'); ov.id = 'lockOv'; ov.className = 'lockov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Lock in'); document.body.appendChild(ov);
+      ov.addEventListener('pointerdown', lkPoke); ov.addEventListener('keydown', lkPoke); }
+    LK.confirm = false; document.documentElement.classList.add('lk-on'); lkTheme(true); lkDraw(); lkPoke();
+    clearInterval(LK.tm); LK.tm = setInterval(lkTick, 500); clearInterval(LK.shiftT); LK.shiftT = setInterval(lkShift, 60000);
+    try { const fs = ov.requestFullscreen || ov.webkitRequestFullscreen; if (fs && !(document.fullscreenElement || document.webkitFullscreenElement)) { const p = fs.call(ov); if (p && p.catch) p.catch(() => {}); } } catch (_) {}
+  }
+  function lkClose() {
+    const ov = lkOv(); if (ov) ov.remove(); clearInterval(LK.tm); clearInterval(LK.shiftT); clearTimeout(LK.hideT); LK.tm = LK.shiftT = null; LK.confirm = false;
+    document.documentElement.classList.remove('lk-on'); lkTheme(false);
+    try { if (LK.wl) LK.wl.release(); } catch (_) {} LK.wl = null;
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (_) {}
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-lk]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const k = b.dataset.lk;
+    if (k === 'open') { const f = b.closest('[data-form=startS]'); const v = n => { const x = f && f.querySelector(`[name=${n}]`); return x ? x.value : ''; }; lkStart(f ? { examId: v('examId'), subject: v('subject'), topicId: v('topicId') } : {}); return; }
+    if (!state.active) { lkClose(); return; }
+    if (k === 'pause') { mutate(s => { L.focusAdvance(s.active); L.focusPause(s.active); }); lkDraw(); }
+    else if (k === 'resume') { mutate(s => L.focusResume(s.active)); lkDraw(); }
+    else if (k === 'ask') { LK.confirm = true; lkDraw(); lkPoke(); }
+    else if (k === 'back') { LK.confirm = false; lkDraw(); lkPoke(); }
+    else if (k === 'hide') { mutate(s => { s.active.lockin = false; }, 'Timer still running · see Study sessions'); lkClose(); }
+    else if (k === 'end') { lkClose(); if (L.activeElapsedMs(state.active) < 6e4) mutate(s => { s.active = null; }, 'Lock in stopped'); else finishSession(); }
+    else if (k === 'stop') { lkClose(); mutate(s => { s.active = null; }, 'Lock in stopped · nothing saved'); }
+  }, true);
+  document.addEventListener('keydown', e => { if (!lkOv()) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (LK.confirm) { LK.confirm = false; lkDraw(); } else { LK.confirm = true; lkDraw(); } lkPoke(); } }, true);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && lkOv()) { lkTick(); lkWake(); } });
+  // after a reload (or the timer changing on another device): show the black screen again while a Lock in session runs
+  setInterval(() => { if (!booted || !ST.S.mode || ST.S.mode === 'loading') return; const a = state.active, ov = lkOv(); if (a && a.lockin && !ov) lkOpen(); else if (ov && !a) lkClose(); }, 1000);
 
   /* ===================== SETTINGS ===================== */
   function vPrefs() {
