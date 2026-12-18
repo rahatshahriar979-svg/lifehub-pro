@@ -1956,7 +1956,7 @@ html.lk-on,html.lk-on body{overflow:hidden;overscroll-behavior:none}
 (function (G) {
   'use strict';
   const CONFIG = Object.freeze({
-    APP_VERSION: '4.13.1', RELEASE: 'Final Polish Edition', SCHEMA_ID: 'lifehub-pro', SCHEMA_VERSION: 2,
+    APP_VERSION: '4.13.2', RELEASE: 'Final Polish Edition', SCHEMA_ID: 'lifehub-pro', SCHEMA_VERSION: 2,
     DEFAULT_TZ: 'Asia/Dhaka', DEFAULT_TARGET_H: 8, DEFAULT_INTERVALS: [1, 3, 7, 15, 30]
   });
   const EXAM_CATS = { bcs: 'BCS', iba: 'DU IBA MBA Admission', bbad: 'Bangladesh Bank AD', bank: 'Other Bank Recruitment', govt: 'Government Job Recruitment', custom: 'Custom' };
@@ -4116,7 +4116,7 @@ html.lk-on,html.lk-on body{overflow:hidden;overscroll-behavior:none}
   }
   function infoBox(title, html, extra = '') { modal(title, html, `<span class="sp"></span>${extra}<button class="btn pri" data-act="close">Done</button>`); }
   // generic form: fields [{n,l,t,v,o,req,full,hint,ph,min,max,step}] ; t: text|textarea|date|time|number|select|checks|url|hidden|html
-  function form(title, fields, onSave, { onDelete, wide, saveLabel = 'Save', pre = '' } = {}) {
+  function form(title, fields, onSave, { onDelete, wide, saveLabel = 'Save', pre = '', deleteLabel = 'Delete', deleteAsk = 'Delete this item? This cannot be undone.' } = {}) {
     const f = fd => {
       if (fd.t === 'html') return `<div class="${fd.full ? 'full' : ''}">${fd.html}</div>`;
       if (fd.t === 'hidden') return `<input type="hidden" name="${fd.n}" value="${esc(fd.v ?? '')}">`;
@@ -4128,7 +4128,7 @@ html.lk-on,html.lk-on body{overflow:hidden;overscroll-behavior:none}
       else c = `<input class="inp" type="${fd.t || 'text'}" name="${fd.n}" value="${esc(fd.v ?? '')}"${ph}${req}${fd.min != null ? ` min="${fd.min}"` : ''}${fd.max != null ? ` max="${fd.max}"` : ''}${fd.step ? ` step="${fd.step}"` : ''}${fd.list ? ` list="${fd.list}"` : ''} autocomplete="off">`;
       return `<label class="f${fd.full || fd.t === 'textarea' || fd.t === 'checks' ? ' full' : ''}${fd.more ? ' more' : ''}">${esc(fd.l)}${c}${fd.hint ? `<span class="hint">${esc(fd.hint)}</span>` : ''}</label>`;
     };
-    const m = modal(title, `${pre}<form class="fgrid" id="mform" novalidate>${fields.map(f).join('')}${fields.some(x => x.more) ? `<button type="button" class="link sm full fmore" data-fmore>More options (${fields.filter(x => x.more).length})</button>` : ''}</form><div class="err" id="ferr"></div>`, `${onDelete ? `<button class="btn ghost danger" id="fdel">${ic('trash')}Delete</button>` : ''}<span class="sp"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="fsave">${esc(saveLabel)}</button>`, wide);
+    const m = modal(title, `${pre}<form class="fgrid" id="mform" novalidate>${fields.map(f).join('')}${fields.some(x => x.more) ? `<button type="button" class="link sm full fmore" data-fmore>More options (${fields.filter(x => x.more).length})</button>` : ''}</form><div class="err" id="ferr"></div>`, `${onDelete ? `<button class="btn ghost danger" id="fdel">${ic('trash')}${esc(deleteLabel)}</button>` : ''}<span class="sp"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="fsave">${esc(saveLabel)}</button>`, wide);
     const fm = m.querySelector('#mform');
     const sv = m.querySelector('#fsave'); let busy = false;
     const unlockWhenSaved = () => { const t0 = Date.now(); const er = m.querySelector('#ferr'); const chk = setInterval(() => { if (!m.isConnected) { clearInterval(chk); return; } if (ST.S.savedRev >= ST.S.rev || (er && er.textContent) || Date.now() - t0 > 3000) { clearInterval(chk); busy = false; sv.disabled = false; } }, 150); }; // unlock once saved, on a shown error (retry allowed) or after 3 s
@@ -4144,7 +4144,7 @@ html.lk-on,html.lk-on body{overflow:hidden;overscroll-behavior:none}
     };
     m.querySelector('#fsave').onclick = submit; fm.addEventListener('submit', e => { e.preventDefault(); submit(); });
     fm.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { e.preventDefault(); submit(); } });
-    if (onDelete) m.querySelector('#fdel').onclick = () => confirmBox('Delete this item? This cannot be undone.', onDelete, 'Delete');
+    if (onDelete) m.querySelector('#fdel').onclick = () => confirmBox(deleteAsk, onDelete, deleteLabel);
     return m;
   }
   function menuAt(anchor, items) {
@@ -4313,7 +4313,7 @@ html.lk-on,html.lk-on body{overflow:hidden;overscroll-behavior:none}
     const tba = ax.filter(x => !dated.includes(x));
     const next = dated[0] || null; const B = next ? L.prepBudget(state, next) : null;
     const act = state.active;
-    const session = act ? `<div class="sessbar" data-go="sessions">${L.activeStale(act) ? `<span class="live paused">Left open</span><span class="t">${esc(act.subject || 'Study session')} · started ${esc(fmtDate(L.isoOf(act.startedAt)))} · not counted</span><span class="link">Save or discard</span>` : `<span class="live${act.runStart ? '' : ' paused'}">${act.runStart ? 'Studying now' : 'Paused'}</span><span class="t">${esc(act.subject || 'Study session')}${act.topicName ? ' — ' + esc(act.topicName) : ''} · ${esc(examName(act.examId))}</span><b class="num" data-timer>${fmtClock(L.activeElapsedMs(act))}</b><span class="link">Open timer</span>`}</div>` : '';
+    const session = act ? `<div class="sessbar" data-go="sessions">${L.activeStale(act) ? `<span class="live paused">Left open</span><span class="t">${esc(act.subject || 'Study session')} · left open since ${esc(fmtDate(L.isoOf(act.startedAt)))} · not counted</span><span class="link">Finish or discard</span>` : `<span class="live${act.runStart ? '' : ' paused'}">${act.runStart ? 'Studying now' : 'Paused'}</span><span class="t">${esc(act.subject || 'Study session')}${act.topicName ? ' — ' + esc(act.topicName) : ''} · ${esc(examName(act.examId))}</span><b class="num" data-timer>${fmtClock(L.activeElapsedMs(act))}</b><span class="link">Open timer</span>`}</div>` : '';
     const quick = `<nav class="qa" aria-label="Quick access">${[['exams', 'Command Center', 'target'], ['prep', 'Preparation', 'book'], ['common', 'Common topics', 'layers'], ['sessions', 'Sessions', 'timer'], ['revision', 'Revision', 'repeat'], ['mocks', 'Mock tests', 'chart'], ['library', 'Library', 'folder'], ['apps', 'Applications', 'send']].map(([r, l, i]) => `<a href="#${r}">${ic(i)}<span>${esc(l)}</span></a>`).join('')}</nav>`;
 
     /* 1–2. Next exam hero + preparation time calculator */
@@ -4751,8 +4751,8 @@ html.lk-on,html.lk-on body{overflow:hidden;overscroll-behavior:none}
     const days = [...Array(7)].map((_, i) => { const d = L.addDays(ws, i); return { d, m: L.minutesBetween(state, d, d) }; }); const mx = Math.max(target, ...days.map(x => x.m)) || 1;
     const byExam = new Map(); state.sessions.filter(s => s.date >= ws).forEach(s => byExam.set(s.examId || '', (byExam.get(s.examId || '') || 0) + s.minutes));
     const lastExam = a ? a.examId : (state.sessions.slice().sort((x, y) => String(y.at).localeCompare(String(x.at)))[0] || {}).examId || state.settings.prepExam || '';
-    const timer = a ? `<div class="timer"><div>${L.activeStale(a) ? `<span class="live paused">Left open</span><div class="clock">${esc(fmtMin(Math.round(L.activeElapsedMs(a) / 6e4)))}</div><p class="hint">This session has been open since ${esc(fmtDate(L.isoOf(a.startedAt)))}, so it is not counted. Press Finish to save the minutes you really studied, or Discard.</p>` : `<span class="live${a.runStart ? '' : ' paused'}">${a.runStart ? 'Session running' : 'Paused'}</span><div class="clock" data-timer>${fmtClock(L.activeElapsedMs(a))}</div>`}${focusPanel(a)}<div class="mut sm" style="margin-top:6px">${esc(a.subject || 'Study')}${a.topicName ? ' — ' + esc(a.topicName) : ''} · ${esc(examName(a.examId))} · started ${esc(new Date(a.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</div></div>
-        <div class="ctl">${a.runStart ? `<button class="btn" data-act="pauseS">${ic('pause')}Pause</button>` : `<button class="btn" data-act="resumeS">${ic('play')}Resume</button>`}<button class="btn pri" data-act="finishS">${ic('stop')}Finish</button><button class="btn" data-lk="open">${LK_ICON}Lock in</button><button class="btn ghost danger" data-act="discardS">Discard</button></div></div>`
+    const timer = a ? `<div class="timer"><div>${L.activeStale(a) ? `<span class="live paused">Left open</span><div class="clock">Left open since ${esc(fmtDate(L.isoOf(a.startedAt)))}</div><p class="hint">This session has been open since ${esc(fmtDate(L.isoOf(a.startedAt)))}, so it is not counted. Press Finish to save the minutes you really studied, or Discard.</p>` : `<span class="live${a.runStart ? '' : ' paused'}">${a.runStart ? 'Session running' : 'Paused'}</span><div class="clock" data-timer>${fmtClock(L.activeElapsedMs(a))}</div>`}${focusPanel(a)}<div class="mut sm" style="margin-top:6px">${esc(a.subject || 'Study')}${a.topicName ? ' — ' + esc(a.topicName) : ''} · ${esc(examName(a.examId))} · started ${esc(new Date(a.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</div></div>
+        <div class="ctl">${L.activeStale(a) ? '' : a.runStart ? `<button class="btn" data-act="pauseS">${ic('pause')}Pause</button>` : `<button class="btn" data-act="resumeS">${ic('play')}Resume</button>`}<button class="btn pri" data-act="finishS">${ic('stop')}Finish</button>${L.activeStale(a) ? '' : `<button class="btn" data-lk="open">${LK_ICON}Lock in</button>`}<button class="btn ghost danger" data-act="discardS">Discard</button></div></div>`
       : `<form class="startbar" data-form="startS"><label class="f">Exam<select class="inp" name="examId" data-change="startExam">${examOpts(ui.startExam !== undefined ? ui.startExam : lastExam, 'General / common')}</select></label><label class="f">Subject<input class="inp" name="subject" list="subList2" placeholder="e.g. English" value="${esc(ui.startSubject || '')}" autocomplete="off"></label><label class="f">Topic<select class="inp" name="topicId">${topicOptsFor(ui.startExam !== undefined ? ui.startExam : lastExam)}</select></label><label class="lkopt" title="Opens the black full-screen stopwatch for this session"><input type="checkbox" name="lockin" value="1"> Lock in (full screen)</label><button class="btn pri" type="submit" style="height:34px">${ic('play')}Start</button><button class="btn ghost" type="button" data-v29="focusStart" style="height:34px">${ic('timer')}Countdown timer…</button><datalist id="subList2">${[...new Set(state.topics.map(t => t.subject).concat(state.exams.flatMap(x => x.subjects)).filter(Boolean))].map(s => `<option value="${esc(s)}">`).join('')}</datalist></form>`;
     const pd = ui.planDate || today; const plan = state.plan.filter(p => p.date === pd);
     const planDone = p => state.sessions.filter(s => s.date === p.date && L.norm(s.subject) === L.norm(p.subject) && (!p.examId || s.examId === p.examId)).reduce((x, s) => x + s.minutes, 0);
@@ -4772,9 +4772,10 @@ html.lk-on,html.lk-on body{overflow:hidden;overscroll-behavior:none}
   }
   function staleDialog() {
     const a = state.active; if (!a) return; const tot = Math.round(L.activeElapsedMs(a) / 6e4);
-    form('Finish an old session', [{ t: 'html', full: true, html: `<p class="hint">${esc(a.subject || 'This session')} was started on ${esc(fmtDate(L.isoOf(a.startedAt)))} and has been open for ${esc(fmtMin(tot))}. That is too long to be real study time, so it is not counted. Enter the minutes you actually studied to save them, or close this and press Discard.</p>` },
+    if (typeof lkOv === 'function' && lkOv()) lkClose();
+    form('Finish an old session', [{ t: 'html', full: true, html: `<p class="hint">${esc(a.subject || 'This session')}${a.topicName ? ' — ' + esc(a.topicName) : ''} was left open since ${esc(fmtDate(L.isoOf(a.startedAt)))}, so it is not counted. Enter the minutes you actually studied to save them, or discard it.</p>` },
       { n: 'minutes', l: 'Minutes studied', t: 'number', v: Math.min(tot, 60), min: 1, max: 720 }], f => { const m = Math.round(+f.minutes); if (!(m >= 1 && m <= 720)) return 'Enter between 1 and 720 minutes.';
-        const p = finishSession(m); if (p && p.then) p.then(ok => { if (ok !== false) { closeLayer(); render(); } }); else { closeLayer(); render(); } return false; }, { saveLabel: 'Save these minutes' });
+        const p = finishSession(m); if (p && p.then) p.then(ok => { if (ok !== false) { closeLayer(); render(); } }); else { closeLayer(); render(); } return false; }, { saveLabel: 'Save these minutes', onDelete: () => { mutate(st => { st.active = null; }, 'Session discarded'); closeLayer(); render(); }, deleteLabel: 'Discard', deleteAsk: 'Discard this old session without saving any time?' });
   }
   function finishSession(minOv) {
     const a = state.active; if (!a) return; if (a.focusMin) L.focusAdvance(a); if (minOv === undefined && L.activeStale(a)) { staleDialog(); return; } const ms = L.activeElapsedMs(a); const min = minOv !== undefined ? minOv : Math.round(ms / 6e4);
@@ -6659,6 +6660,7 @@ My materials follow:`;
   }
   const fmtLeft = ms => { const s = Math.ceil(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   function focusStatus(a) {
+    if (L.activeStale(a)) return { label: 'Left open · not counted', big: '—' };
     if (!a.focusMin) return { label: a.runStart ? 'Stopwatch running' : 'Paused', big: fmtClock(L.activeElapsedMs(a)) };
     const left = L.focusPhaseLeft(a); if (a.phase === 'break') return { label: `Break · block ${a.cycles} done`, big: fmtLeft(left) };
     if (a.phase === 'ready') return { label: `Ready for block ${a.cycles + 1}`, big: '00:00' };
@@ -9010,13 +9012,14 @@ My materials follow:`;
   const lkWatch = ms => { const s = Math.floor(ms / 1000); return `${L.pad(Math.floor(s / 3600))}:${L.pad(Math.floor(s / 60) % 60)}:${L.pad(s % 60)}`; };
   function lkToday() { const a = state.active, today = L.todayISO(); let m = L.minutesBetween(state, today, today); if (a) m += L.activeTodayMs(a) / 6e4; return { m, tgt: (+state.settings.dailyTargetHours || 8) * 60 }; }
   function lkStart(o = {}) {
+    if (state.active && L.activeStale(state.active)) { lkClose(); staleDialog(); return; }
     if (state.active) { if (!state.active.lockin) mutate(s => { s.active.lockin = true; }); if (!state.active.runStart && !state.active.focusMin) mutate(s => L.focusResume(s.active)); return lkOpen(); }
     const it = o.topicId ? L.findStudyItem(state, o.topicId) : null; const now = Date.now();
     mutate(s => s.active = { id: L.uid('lk_'), examId: o.examId || null, subject: String(o.subject || '').trim() || (it && it.subject) || 'Lock in', topicId: it ? it.id : null, topicName: it ? it.name : '', startedAt: now, accMs: 0, runStart: now, lockin: true }, 'Lock in started');
     lkOpen();
   }
   function lkDraw() {
-    const ov = lkOv(), a = state.active; if (!ov) return; if (!a) { lkClose(); return; }
+    const ov = lkOv(), a = state.active; if (!ov) return; if (!a) { lkClose(); return; } if (L.activeStale(a)) { lkClose(); return; }
     const run = !!a.runStart, tm = lkTime(), td = lkToday();
     ov.classList.toggle('paused', !run);
     ov.innerHTML = `<div class="lk-in" id="lkIn"><div class="lk-top"><span class="lk-now" data-lknow>${tm.t}<small>${tm.ap}</small></span><span class="lk-lab">${run ? 'Locked in' : 'Paused'}</span></div>
@@ -9029,7 +9032,7 @@ My materials follow:`;
     lkWake();
   }
   function lkTick() {
-    const ov = lkOv(), a = state.active; if (!ov) return; if (!a) { lkClose(); return; }
+    const ov = lkOv(), a = state.active; if (!ov) return; if (!a || L.activeStale(a)) { lkClose(); return; }
     const set = (sel, v) => { const n = ov.querySelector(sel); if (n && n.textContent !== v) n.textContent = v; };
     set('[data-lkw]', lkWatch(L.activeElapsedMs(a))); set('[data-lkday]', fmtMin(lkToday().m));
     const n = ov.querySelector('[data-lknow]'); if (n) { const tm = lkTime(); const h = `${tm.t}<small>${tm.ap}</small>`; if (n.innerHTML !== h) n.innerHTML = h; }
@@ -9045,7 +9048,7 @@ My materials follow:`;
     else if (m) { if (m.dataset.lk) m.remove(); else if (LK.prevTheme !== null) m.content = LK.prevTheme; LK.prevTheme = null; }
   }
   function lkOpen() {
-    if (!state.active) return; closeFocusOverlay(); let ov = lkOv();
+    if (!state.active) return; if (L.activeStale(state.active)) { lkClose(); staleDialog(); return; } closeFocusOverlay(); let ov = lkOv();
     if (!ov) { ov = document.createElement('div'); ov.id = 'lockOv'; ov.className = 'lockov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Lock in'); document.body.appendChild(ov);
       ov.addEventListener('pointerdown', lkPoke); ov.addEventListener('keydown', lkPoke); }
     LK.confirm = false; document.documentElement.classList.add('lk-on'); lkTheme(true); lkDraw(); lkPoke();
@@ -9073,7 +9076,7 @@ My materials follow:`;
   document.addEventListener('keydown', e => { if (!lkOv()) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (LK.confirm) { LK.confirm = false; lkDraw(); } else { LK.confirm = true; lkDraw(); } lkPoke(); } }, true);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && lkOv()) { lkTick(); lkWake(); } });
   // after a reload (or the timer changing on another device): show the black screen again while a Lock in session runs
-  setInterval(() => { if (!booted || !ST.S.mode || ST.S.mode === 'loading') return; const a = state.active, ov = lkOv(); if (a && a.lockin && !ov) lkOpen(); else if (ov && !a) lkClose(); }, 1000);
+  setInterval(() => { if (!booted || !ST.S.mode || ST.S.mode === 'loading') return; const a = state.active, ov = lkOv(); if (a && a.lockin && !ov && !L.activeStale(a)) lkOpen(); else if (ov && (!a || L.activeStale(a))) lkClose(); }, 1000);
 
   /* ===================== SETTINGS ===================== */
   function vPrefs() {
@@ -9172,7 +9175,7 @@ My materials follow:`;
       case 'startQuick': if (state.active) go('sessions'); else { go('sessions'); setTimeout(() => { const s = document.querySelector('[data-form=startS] [name=subject]'); if (s) s.focus(); }, 60); } break;
       case 'startFor': if (state.active) { toast('A session is already running'); go('sessions'); } else { ui.startExam = id; go('sessions'); } break;
       case 'pauseS': mutate(s => { L.focusAdvance(s.active); L.focusPause(s.active); }, 'Paused'); drawFocus(); break;
-      case 'resumeS': mutate(s => L.focusResume(s.active), 'Resumed'); drawFocus(); break;
+      case 'resumeS': if (L.activeStale(state.active)) { staleDialog(); break; } mutate(s => L.focusResume(s.active), 'Resumed'); drawFocus(); break;
       case 'finishS': finishSession(); break;
       case 'discardS': confirmBox('Discard this session without saving its time?', () => mutate(s => s.active = null, 'Session discarded'), 'Discard'); break;
       case 'manualSession': sessionForm(null, a.dataset.exam ? { examId: a.dataset.exam } : {}); break; case 'editSession': sessionForm(find('sessions', id)); break;
