@@ -1,6 +1,6 @@
 # LifeHub Pro
 
-A personal study and exam-preparation planner (v4.13.2), as one HTML page.
+A personal study and exam-preparation planner (v4.13.3), as one HTML page.
 
 Open: https://rahatshahriar979-svg.github.io/lifehub-pro/
 
